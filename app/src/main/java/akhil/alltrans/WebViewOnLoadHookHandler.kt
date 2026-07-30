@@ -17,18 +17,18 @@
  *
  */
 
-package akhil.alltrans;
+package akhil.alltrans
 
-import android.webkit.WebView;
+import android.webkit.WebView
+import io.github.libxposed.api.XposedInterface
 
-import de.robv.android.xposed.XC_MethodHook;
+class WebViewOnLoadHookHandler : XposedInterface.Hooker {
+    override fun intercept(chain: XposedInterface.Chain): Any? {
+        val result = chain.proceed()
+        utils.debugLog("we are in onPageFinished in HookHandler!")
 
-public class WebViewOnLoadHookHandler extends XC_MethodHook {
-    @Override
-    protected void afterHookedMethod(XC_MethodHook.MethodHookParam mParam) throws Throwable {
-        utils.debugLog("we are in onPageFinished in HookHandler!");
-
-        WebView webView = (WebView) mParam.args[0];
-        alltrans.virtWebViewOnLoad.afterOnLoadMethod(webView);
+        val webView = chain.getArg(0) as WebView
+        alltrans.virtWebViewOnLoad?.afterOnLoadMethod(webView)
+        return result
     }
 }

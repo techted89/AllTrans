@@ -17,19 +17,17 @@
  *
  */
 
-package akhil.alltrans;
+package akhil.alltrans
 
-import android.webkit.WebViewClient;
+import android.webkit.WebViewClient
+import io.github.libxposed.api.XposedInterface
 
-import de.robv.android.xposed.XC_MethodHook;
-
-
-public class WebViewSetClientHookHandler extends XC_MethodHook {
-
-    @Override
-    protected void beforeHookedMethod(MethodHookParam methodHookParam) {
-        utils.debugLog("we are setting WebViewClient!");
-        WebViewClient ori = (WebViewClient) methodHookParam.args[0];
-        methodHookParam.args[0] = new WebViewClientWrapper(ori);
+class WebViewSetClientHookHandler : XposedInterface.Hooker {
+    override fun intercept(chain: XposedInterface.Chain): Any? {
+        utils.debugLog("we are setting WebViewClient!")
+        val args = chain.args.toTypedArray()
+        val ori = args[0] as WebViewClient
+        args[0] = WebViewClientWrapper(ori)
+        return chain.proceed(args)
     }
 }
