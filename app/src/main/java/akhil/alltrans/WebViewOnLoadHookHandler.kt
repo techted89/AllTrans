@@ -23,6 +23,12 @@ import android.webkit.WebView
 import io.github.libxposed.api.XposedInterface
 
 class WebViewOnLoadHookHandler : XposedInterface.Hooker {
+    /**
+     * Continues the hooked method and processes the associated WebView after page loading.
+     *
+     * @param chain The hook invocation chain.
+     * @return The result of the hooked method.
+     */
     override fun intercept(chain: XposedInterface.Chain): Any? {
         val result = chain.proceed()
         utils.debugLog("we are in onPageFinished in HookHandler!")

@@ -23,6 +23,12 @@ import android.webkit.WebViewClient
 import io.github.libxposed.api.XposedInterface
 
 class WebViewSetClientHookHandler : XposedInterface.Hooker {
+    /**
+     * Replaces the configured WebViewClient with a wrapper before continuing the intercepted call.
+     *
+     * @param chain The intercepted call chain.
+     * @return The result of the continued call.
+     */
     override fun intercept(chain: XposedInterface.Chain): Any? {
         utils.debugLog("we are setting WebViewClient!")
         val args = chain.args.toTypedArray()

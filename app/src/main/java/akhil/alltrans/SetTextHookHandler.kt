@@ -38,12 +38,24 @@ import java.nio.CharBuffer
 class SetTextHookHandler : XposedInterface.Hooker, OriginalCallable {
 
     companion object {
+        /**
+         * Determines whether a string contains at least one non-whitespace character.
+         *
+         * @param abc The string to evaluate.
+         * @return `true` if the string is non-null, non-empty, and contains a non-whitespace character, `false` otherwise.
+         */
         @JvmStatic
         fun isNotWhiteSpace(abc: String?): Boolean {
             return !(abc == null || "" == abc) && !abc.matches("^\\s*$".toRegex())
         }
     }
 
+    /**
+     * Invokes the hooked method with the translated text in the argument format it expects.
+     *
+     * @param translatedString The text to apply.
+     * @param userData The hook metadata containing the original method invocation details.
+     */
     override fun callOriginalMethod(translatedString: CharSequence, userData: Any) {
         val methodHookParam = userData as MyMethodHookParam
         val myMethod = methodHookParam.method as Method
@@ -87,6 +99,12 @@ class SetTextHookHandler : XposedInterface.Hooker, OriginalCallable {
         }
     }
 
+    /**
+     * Intercepts text-setting calls to apply translation while preserving editable text behavior and configured scrolling.
+     *
+     * @param chain The Xposed hook chain for the intercepted method call.
+     * @return `null` after handling the call, or the original result when the first argument is null.
+     */
     @SuppressLint("ClickableViewAccessibility")
     override fun intercept(chain: XposedInterface.Chain): Any? {
         val args = chain.args.toTypedArray()

@@ -42,6 +42,11 @@ class GetTranslateToken {
         private var httpsClient: OkHttpClient? = null
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaTypeOrNull()
 
+        /**
+         * Creates the HTTP response cache used by translation requests.
+         *
+         * @return A cache stored in the application's cache directory with a 1 MiB size limit.
+         */
         private fun createHttpsClientCache(): Cache {
             val cacheSize = 1024 * 1024 // 1 MiB
             val cacheDirectory = File(alltrans.context!!.cacheDir, "AllTransHTTPsCache")
@@ -51,6 +56,9 @@ class GetTranslateToken {
 
     @JvmField var getTranslate: GetTranslate? = null
 
+    /**
+     * Initializes the shared HTTP client when necessary and starts translation processing.
+     */
     fun doAll() {
         available.acquireUninterruptibly()
         if (httpsClient == null) {
@@ -61,6 +69,11 @@ class GetTranslateToken {
         doInBackground()
     }
 
+    /**
+     * Routes the translation request to the configured provider and delivers the result.
+     *
+     * If translation fails, the original text is delivered after the configured delay when permitted.
+     */
     private fun doInBackground() {
         val trans = getTranslate ?: return
         val textToBeTrans = trans.stringToBeTrans ?: return

@@ -24,6 +24,11 @@ object PuterTranslator {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var isInitialized = false
 
+    /**
+     * Initializes the headless WebView used for Puter.js translation and language detection.
+     *
+     * @param context Context used to create the WebView.
+     */
     fun init(context: Context) {
         if (isInitialized) return
 
@@ -108,6 +113,13 @@ object PuterTranslator {
         }
     }
 
+    /**
+     * Translates text into the specified target language.
+     *
+     * @param text The text to translate.
+     * @param targetLanguage The ISO language code for the target language.
+     * @param callback Receives the translated text.
+     */
     fun translate(text: String, targetLanguage: String, callback: (String) -> Unit) {
         val requestId = requestCounter.incrementAndGet()
         pendingTranslations[requestId] = callback
@@ -123,6 +135,12 @@ object PuterTranslator {
         }
     }
 
+    /**
+     * Detects the language of the specified text and delivers its ISO 639-1 code to the callback.
+     *
+     * @param text The text whose language should be detected.
+     * @param callback Receives the detected language code, or an empty string if detection fails.
+     */
     fun detectLanguage(text: String, callback: (String) -> Unit) {
         val requestId = requestCounter.incrementAndGet()
         pendingDetections[requestId] = callback
@@ -139,24 +157,48 @@ object PuterTranslator {
     }
 
     private class PuterBridge {
+        /**
+         * Delivers a completed translation result to its pending callback.
+         *
+         * @param requestId The identifier of the translation request.
+         * @param result The translated text.
+         */
         @JavascriptInterface
         fun onTranslationResult(requestId: Int, result: String) {
             utils.debugLog("Puter translation result for request $requestId: $result")
             pendingTranslations.remove(requestId)?.invoke(result)
         }
 
+        /**
+         * Handles a translation failure and invokes the associated callback with an empty result.
+         *
+         * @param requestId The identifier of the failed translation request.
+         * @param error The error message reported by the translation service.
+         */
         @JavascriptInterface
         fun onTranslationError(requestId: Int, error: String) {
             utils.debugLog("Puter translation error for request $requestId: $error")
             pendingTranslations.remove(requestId)?.invoke("")
         }
 
+        /**
+         * Delivers a language detection result to the callback associated with a request.
+         *
+         * @param requestId The identifier of the detection request.
+         * @param result The detected language code.
+         */
         @JavascriptInterface
         fun onDetectionResult(requestId: Int, result: String) {
             utils.debugLog("Puter detection result for request $requestId: $result")
             pendingDetections.remove(requestId)?.invoke(result)
         }
 
+        /**
+         * Handles a failed language detection request.
+         *
+         * @param requestId The identifier of the failed request.
+         * @param error The error message.
+         */
         @JavascriptInterface
         fun onDetectionError(requestId: Int, error: String) {
             utils.debugLog("Puter detection error for request $requestId: $error")

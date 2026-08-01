@@ -35,6 +35,12 @@ import java.util.Objects
 
 class NotificationHookHandler : XposedInterface.Hooker, OriginalCallable {
 
+    /**
+     * Applies a translated notification string and invokes the original hooked method.
+     *
+     * @param translatedString The translated notification text.
+     * @param userData The hook data containing the original method invocation context and source string.
+     */
     override fun callOriginalMethod(translatedString: CharSequence, userData: Any) {
         val notificationHookUserData = userData as NotificationHookUserData
         val methodHookParam = notificationHookUserData.methodHookParam
@@ -59,6 +65,14 @@ class NotificationHookHandler : XposedInterface.Hooker, OriginalCallable {
     }
 
     companion object {
+        /**
+         * Replaces matching message text and sender values in a bundle array.
+         *
+         * @param bundles The bundle array to update, or `null`.
+         * @param originalString The text value to replace.
+         * @param translatedString The replacement text value.
+         * @return The updated bundle array, or `null` when `bundles` is `null`.
+         */
         @JvmStatic
         fun getMessagesFromBundleArray2(bundles: Array<Parcelable>?, originalString: String, translatedString: String): Array<Parcelable>? {
             if (bundles == null) {
@@ -88,6 +102,12 @@ class NotificationHookHandler : XposedInterface.Hooker, OriginalCallable {
         }
     }
 
+    /**
+     * Collects text and person names from a notification's extras for translation.
+     *
+     * @param notification The notification whose extra fields are inspected.
+     * @return The text and person names found in the notification, or an empty array when no extras are available.
+     */
     @RequiresApi(api = Build.VERSION_CODES.KITKAT)
     private fun getAllText(notification: Notification): Array<CharSequence> {
         val allNotificationText = ArrayList<CharSequence>()
@@ -187,6 +207,13 @@ class NotificationHookHandler : XposedInterface.Hooker, OriginalCallable {
         return allNotificationText.toArray(arrayOfNulls<CharSequence>(0))
     }
 
+    /**
+     * Replaces matching text and sender names throughout a notification's extras.
+     *
+     * @param notification The notification whose extra values are updated.
+     * @param originalString The text or name to replace.
+     * @param translatedString The replacement text or name.
+     */
     @RequiresApi(api = Build.VERSION_CODES.KITKAT)
     private fun changeText(notification: Notification, originalString: String, translatedString: String) {
         utils.debugLog("In Thread " + Thread.currentThread().id + " and it has extras " + notification.extras)
@@ -274,6 +301,11 @@ class NotificationHookHandler : XposedInterface.Hooker, OriginalCallable {
         }
     }
 
+    /**
+     * Intercepts a notification, invokes the original method, and schedules translations for its text.
+     *
+     * @return Always `null`.
+     */
     override fun intercept(chain: XposedInterface.Chain): Any? {
         utils.debugLog("Notification : in notificationhook ")
         val args = chain.args.toTypedArray()

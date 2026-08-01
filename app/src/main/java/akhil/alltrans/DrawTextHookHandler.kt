@@ -35,6 +35,14 @@ import java.nio.CharBuffer
 class DrawTextHookHandler : XposedInterface.Hooker, OriginalCallable {
 
     companion object {
+        /**
+         * Reduces the paint's text size until the text fits within the desired width.
+         *
+         * @param paint The paint whose text size is adjusted.
+         * @param originalSize The initial text size.
+         * @param desiredWidth The maximum text width.
+         * @param text The text to measure.
+         */
         private fun setTextSizeForWidth(paint: Paint, originalSize: Float, desiredWidth: Float, text: String) {
             var desiredTextSize = originalSize
             val bounds = Rect()
@@ -46,6 +54,14 @@ class DrawTextHookHandler : XposedInterface.Hooker, OriginalCallable {
             }
         }
 
+        /**
+         * Creates a copy of the paint with a text size adjusted to fit the specified text within the canvas width.
+         *
+         * @param paint The paint to copy.
+         * @param canvas The canvas whose width constrains the text.
+         * @param text The text whose size determines the adjusted paint size.
+         * @return A copied paint configured for the specified text and canvas.
+         */
         private fun copyPaint(paint: Paint, canvas: Canvas, text: String): Paint {
             val myPaint = Paint()
             myPaint.set(paint)
@@ -56,6 +72,12 @@ class DrawTextHookHandler : XposedInterface.Hooker, OriginalCallable {
         }
     }
 
+    /**
+     * Invokes the original draw-text method with translated text and adjusted arguments.
+     *
+     * @param translatedString The text to draw.
+     * @param userData The method-hook data containing the original method, receiver, and arguments.
+     */
     override fun callOriginalMethod(translatedString: CharSequence, userData: Any) {
         val methodHookParam = userData as MyMethodHookParam
         val myMethod = methodHookParam.method as Method
@@ -123,6 +145,12 @@ class DrawTextHookHandler : XposedInterface.Hooker, OriginalCallable {
         }
     }
 
+    /**
+     * Intercepts canvas text-drawing calls to translate eligible text before rendering.
+     *
+     * @param chain The hooked method invocation and its arguments.
+     * @return `null` after forwarding the call for original or translated rendering.
+     */
     override fun intercept(chain: XposedInterface.Chain): Any? {
         try {
             val args = chain.args.toTypedArray()

@@ -40,6 +40,11 @@ import java.util.HashMap
 
 object AttachBaseContextHookHandler {
 
+    /**
+     * Loads package preferences and installs the configured text, WebView, canvas, and notification hooks.
+     *
+     * @param context The application context used to access package preferences and persistent cache data.
+     */
     @JvmStatic
     fun readPrefAndHook(context: Context) {
         val packageName = context.packageName
@@ -155,6 +160,12 @@ object AttachBaseContextHookHandler {
         }
     }
 
+    /**
+     * Clears the translation cache when the configured cache interval has elapsed.
+     *
+     * @param context The context used to access the cache files.
+     * @param cachingTime The minimum interval between cache clears, in milliseconds.
+     */
     @JvmStatic
     fun clearCacheIfNeeded(context: Context, cachingTime: Long) {
         if (cachingTime == 0L)
