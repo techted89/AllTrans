@@ -295,25 +295,29 @@ class GetTranslateToken {
             val primaryProvider = PreferenceList.TranslatorProvider
 
             // Only use fallback if it's a different provider than the primary
-            if (fallbackProvider != primaryProvider) {
-                val fallbackKey = if (PreferenceList.FallbackApiKey.isNotEmpty()) PreferenceList.FallbackApiKey else PreferenceList.SubscriptionKey
-                utils.debugLog("Primary translation failed. Triggering fallback to provider: $fallbackProvider")
-                translateWithProvider(fallbackProvider, fallbackKey, textToBeTrans, true)
-                return
-            } else {
-                utils.debugLog("Primary translation failed, but fallback provider is the same. Skipping fallback.")
-            }
-        } else {
-            utils.debugLog("Fallback translation also failed. Using original text.")
-        }
+    private fun handleFailure(isFallback: Boolean, textToBeTrans: String) {
+        val trans = getTranslate ?: return
 
-        // Fail and use the original text as a last resort
-        if (trans.canCallOriginal) {
-            Handler(Looper.getMainLooper()).postDelayed({
-                trans.originalCallable?.callOriginalMethod(textToBeTrans, trans.userData!!)
-            }, PreferenceList.Delay.toLong())
+        if (!isFallback) {
+            val fallbackProvider = PreferenceList.FallbackTranslatorProvider
+            if (fallbackProvider == PreferenceList.TranslatorProvider) {
+                utils.debugLog("Fallback provider equals primary provider. Skipping fallback.")
+                handleFailure(true, textToBeTrans)
+                return
+            }
+            val fallbackKey = if (PreferenceList.FallbackApiKey.isNotEmpty()) PreferenceList.FallbackApiKey else PreferenceList.SubscriptionKey
+            utils.debugLog("Primary translation failed. Triggering fallback to provider: $fallbackProvider")
+            translateWithProvider(fallbackProvider, fallbackKey, textToBeTrans, true)
         } else {
-            trans.originalCallable?.callOriginalMethod(textToBeTrans, trans.userData!!)
+            // Fail and use the original text as a last resort
+            utils.debugLog("Fallback translation also failed. Using original text.")
+            if (trans.canCallOriginal) {
+                Handler(Looper.getMainLooper()).postDelayed({
+                    trans.originalCallable?.callOriginalMethod(textToBeTrans, trans.userData!!)
+                }, PreferenceList.Delay.toLong())
+            } else {
+                trans.originalCallable?.callOriginalMethod(textToBeTrans, trans.userData!!)
+            }
         }
     }
 }
