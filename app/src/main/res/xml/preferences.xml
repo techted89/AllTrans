@@ -39,7 +39,25 @@
             android:entryValues="@array/translatorProviderCodes"
             android:key="TranslatorProvider"
             android:summary="@string/translator_provider_summary"
-            android:title="@string/translator_provider" />
+            android:title="@string/primary_provider" />
+
+        <ListPreference
+            app:iconSpaceReserved="false"
+            android:defaultValue="p"
+            android:entries="@array/translatorProviderNames"
+            android:entryValues="@array/translatorProviderCodes"
+            android:key="FallbackTranslatorProvider"
+            android:summary="@string/fallback_provider_summary"
+            android:title="@string/fallback_provider" />
+
+        <EditTextPreference
+            app:iconSpaceReserved="false"
+            android:defaultValue=""
+            android:key="FallbackApiKey"
+            android:selectAllOnFocus="true"
+            android:singleLine="true"
+            android:summary="@string/fallback_api_key_summary"
+            android:title="@string/fallback_api_key" />
 
         <EditTextPreference
             app:iconSpaceReserved="false"
@@ -49,6 +67,38 @@
             android:singleLine="true"
             android:summary="@string/subKey_summary"
             android:title="@string/subKey" />
+
+        <EditTextPreference
+            app:iconSpaceReserved="false"
+            android:defaultValue=""
+            android:key="NvidiaApiKey"
+            android:selectAllOnFocus="true"
+            android:singleLine="true"
+            android:summary="@string/nvidia_api_key_summary"
+            android:title="@string/nvidia_api_key" />
+
+        <ListPreference
+            app:iconSpaceReserved="false"
+            android:defaultValue="meta/llama-3.1-8b-instruct"
+            android:entries="@array/nvidiaModelNames"
+            android:entryValues="@array/nvidiaModelValues"
+            android:key="NvidiaModel"
+            android:summary="@string/nvidia_model_summary"
+            android:title="@string/nvidia_model" />
+
+        <SwitchPreference
+            app:iconSpaceReserved="false"
+            android:defaultValue="true"
+            android:key="NvidiaFilterFree"
+            android:summary="@string/nvidia_filter_free_summary"
+            android:title="@string/nvidia_filter_free" />
+
+        <Preference
+            app:iconSpaceReserved="false"
+            android:key="ReloadNvidiaModels"
+            android:summary="@string/reload_nvidia_models_summary"
+            android:title="@string/reload_nvidia_models" />
+
         <ListPreference
             app:iconSpaceReserved="false"
             android:defaultValue="ko"

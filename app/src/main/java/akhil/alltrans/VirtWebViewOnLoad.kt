@@ -30,12 +30,6 @@ import java.io.FileOutputStream
 
 class VirtWebViewOnLoad : OriginalCallable {
 
-    /**
-     * Replaces matching text, input placeholders, and button values in the WebView with the translated string.
-     *
-     * @param translatedString The translated text to apply.
-     * @param userData The WebView and original text associated with the translation.
-     */
     override fun callOriginalMethod(translatedString: CharSequence, userData: Any) {
         val webHookUserData2 = userData as WebHookUserData2
         val webView = webHookUserData2.webView
@@ -131,13 +125,6 @@ class VirtWebViewOnLoad : OriginalCallable {
         myEvaluateJavaScript(webView, script)
     }
 
-    /**
-     * Injects JavaScript into the WebView to discover translatable text and input values
-     * in the main document and its frames, including content added after page load.
-     *
-     * @param webView The WebView whose page should be scanned.
-     * @throws Throwable If JavaScript injection or execution fails.
-     */
     @SuppressLint("JavascriptInterface", "AddJavascriptInterface")
     @Throws(Throwable::class)
     fun afterOnLoadMethod(webView: WebView) {
@@ -244,12 +231,6 @@ class VirtWebViewOnLoad : OriginalCallable {
         myEvaluateJavaScript(webView, script)
     }
 
-    /**
-     * Processes text reported by a WebView for translation and applies cached translations when available.
-     *
-     * @param stringArgs The text recognized in the WebView.
-     * @param webView The WebView containing the recognized text.
-     */
     @JavascriptInterface
     fun showLog(stringArgs: String?, webView: WebView) {
         if (stringArgs == null) {
@@ -289,11 +270,6 @@ class VirtWebViewOnLoad : OriginalCallable {
         }
     }
 
-    /**
-     * Appends HTML content to the application's cached HTML page.
-     *
-     * @param html The HTML content to append.
-     */
     @JavascriptInterface
     fun WriteHTML(html: String) {
         try {
@@ -307,12 +283,6 @@ class VirtWebViewOnLoad : OriginalCallable {
         }
     }
 
-    /**
-     * Evaluates JavaScript in the specified web page.
-     *
-     * @param webView The web page in which to execute the script.
-     * @param script The JavaScript source to evaluate.
-     */
     fun myEvaluateJavaScript(webView: WebView, script: String) {
         webView.evaluateJavascript(script, object : ValueCallback<String> {
             override fun onReceiveValue(value: String?) {

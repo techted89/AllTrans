@@ -29,6 +29,7 @@
         <item>m</item>
         <item>y</item>
         <item>p</item>
+        <item>n</item>
     </string-array>
 
     <string-array name="translatorProviderNames" translatable="false">
@@ -36,6 +37,7 @@
         <item>@string/translator_provider_microsoft</item>
         <item>@string/translator_provider_yandex</item>
         <item>@string/translator_provider_puter</item>
+        <item>@string/translator_provider_nvidia</item>
     </string-array>
 
     <string-array name="languageCodesGoogle" translatable="false">
@@ -496,4 +498,11 @@
         <item>@string/Chinese_yandex</item>
     </string-array>
 
+
+    <string-array name="nvidiaModelNames" translatable="false">
+        <item>meta/llama-3.1-8b-instruct (Default)</item>
+    </string-array>
+    <string-array name="nvidiaModelValues" translatable="false">
+        <item>meta/llama-3.1-8b-instruct</item>
+    </string-array>
 </resources>

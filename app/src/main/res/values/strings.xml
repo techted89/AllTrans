@@ -395,4 +395,22 @@ Puter.js - AI-based state-of-the-art translation and auto language detection. Fr
     <string name="Cantonese_Traditional_micro">"Cantonese (Traditional)"</string>
     <string name="Chinese_Simplified_micro">"Chinese Simplified"</string>
     <string name="Chinese_Traditional_micro">"Chinese Traditional"</string>
+
+    <!-- NVIDIA NIM and Fallback Settings -->
+    <string name="primary_provider">"Primary Translation Provider"</string>
+    <string name="fallback_provider">"Fallback Translation Provider"</string>
+    <string name="fallback_provider_summary">"Select which service to use if the primary translation provider fails"</string>
+    <string name="nvidia_api_key">"NVIDIA NIM API Key"</string>
+    <string name="nvidia_api_key_summary">"Enter your NVIDIA NIM API key (nvapi-...)"</string>
+    <string name="nvidia_model">"NVIDIA NIM Model"</string>
+    <string name="nvidia_model_summary">"Select the AI model to use for NVIDIA NIM translation"</string>
+    <string name="nvidia_filter_free">"Filter Free NIM Endpoints"</string>
+    <string name="nvidia_filter_free_summary">"Show only free inference endpoint models in the dropdown"</string>
+    <string name="fallback_api_key">"Fallback Provider API Key (Optional)"</string>
+    <string name="fallback_api_key_summary">"Optional custom API key for the fallback provider. If empty, the main key will be used."</string>
+    <string name="reload_nvidia_models">"Reload NVIDIA NIM Models"</string>
+    <string name="reload_nvidia_models_summary">"Fetch the latest list of available models from NVIDIA NIM API"</string>
+    <string name="translator_provider_nvidia">"
+NVIDIA NIM - Enterprise-grade generative AI models. High-quality, fast translations with custom model selection.
+"</string>
 </resources>

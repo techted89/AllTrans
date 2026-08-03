@@ -77,11 +77,6 @@ class alltrans : XposedModule() {
         virtWebViewOnLoad = VirtWebViewOnLoad()
     }
 
-    /**
-     * Installs package-specific hooks and initializes application-level translation handling for the loaded package.
-     *
-     * @param param Details of the loaded package and its class loader.
-     */
     override fun onPackageLoaded(param: PackageLoadedParam) {
         val packageName = param.packageName
         val classLoader = param.defaultClassLoader
@@ -164,11 +159,6 @@ class alltrans : XposedModule() {
         }
     }
 
-    /**
-     * Installs a hook that redirects matching SettingsProvider queries to the AllTrans content provider.
-     *
-     * @param classLoader The class loader used to locate the SettingsProvider implementation.
-     */
     private fun hookSettings(classLoader: ClassLoader) {
         utils.debugLog("AllTrans: Trying to hook settings ")
         @SuppressLint("PrivateApi")

@@ -35,11 +35,6 @@ class GetTranslate : Callback {
     @JvmField var userData: Any? = null
     private var translatedString: String? = null
 
-    /**
-     * Processes the translation response and forwards the resulting text to the original callback.
-     *
-     * Failed or unrecognized responses use the original source text as the translation.
-     */
     override fun onResponse(call: Call, response: Response) {
         try {
             if (response.code != 200) {
@@ -96,9 +91,6 @@ class GetTranslate : Callback {
         }
     }
 
-    /**
-     * Handles a failed translation request by using the original text and optionally notifying the callback after the configured delay.
-     */
     override fun onFailure(call: Call, e: IOException) {
         Log.e("AllTrans", "AllTrans: Got error in getting translation as : ${Log.getStackTraceString(e)}")
         translatedString = stringToBeTrans

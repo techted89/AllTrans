@@ -26,12 +26,6 @@ import android.webkit.WebViewClient
 import io.github.libxposed.api.XposedInterface
 
 class WebViewOnCreateHookHandler : XposedInterface.Hooker {
-    /**
-     * Configures a newly constructed WebView for JavaScript-based interaction.
-     *
-     * @param chain The hook chain used to invoke the original WebView constructor.
-     * @return The result of the original WebView constructor.
-     */
     @SuppressLint("JavascriptInterface", "AddJavascriptInterface", "SetJavaScriptEnabled")
     override fun intercept(chain: XposedInterface.Chain): Any? {
         val result = chain.proceed()

@@ -34,13 +34,6 @@ object utils {
     @JvmField
     var Debug = true
 
-    /**
-     * Determines whether the Exposed module is active.
-     *
-     * @param context The context used to query the Exposed content provider.
-     * @return `true` if the Exposed module is active, `false` otherwise.
-     * @throws IllegalArgumentException if `context` is null.
-     */
     @JvmStatic
     fun isExpModuleActive(context: Context?): Boolean {
         if (context == null) {
@@ -75,12 +68,6 @@ object utils {
         return false
     }
 
-    /**
-     * Retrieves the applications registered with the Exposed module.
-     *
-     * @param context Context used to query the Exposed content provider.
-     * @return The registered application names, or an empty list when the query fails or provides no list.
-     */
     @JvmStatic
     fun getExpApps(context: Context): List<String> {
         val result: Bundle? = try {
@@ -96,13 +83,6 @@ object utils {
         return list ?: Collections.emptyList()
     }
 
-    /**
-     * Logs a message when debugging is enabled.
-     *
-     * Messages longer than 3,900 characters are logged in separate segments.
-     *
-     * @param str The message to log.
-     */
     @JvmStatic
     fun debugLog(str: String) {
         if (Debug) {
@@ -115,14 +95,6 @@ object utils {
         }
     }
 
-    /**
-     * Installs an Xposed hook on a declared method.
-     *
-     * @param clazz The class containing the method.
-     * @param methodName The name of the method to hook.
-     * @param parameterTypes The method's parameter types.
-     * @param hooker The hook implementation.
-     */
     @JvmStatic
     fun tryHookMethod(clazz: Class<*>, methodName: String, parameterTypes: Array<Class<*>>, hooker: XposedInterface.Hooker) {
         try {
@@ -133,15 +105,6 @@ object utils {
         }
     }
 
-    /**
-     * Installs an Xposed hook on a method identified by its class name and parameter types.
-     *
-     * @param className The fully qualified name of the class containing the method.
-     * @param classLoader The class loader used to load the class.
-     * @param methodName The name of the method to hook.
-     * @param parameterTypes The method's parameter types.
-     * @param hooker The hook implementation.
-     */
     @JvmStatic
     fun tryHookMethod(className: String, classLoader: ClassLoader, methodName: String, parameterTypes: Array<Class<*>>, hooker: XposedInterface.Hooker) {
         try {
@@ -152,13 +115,6 @@ object utils {
         }
     }
 
-    /**
-     * Installs an Xposed hook on a declared constructor.
-     *
-     * @param clazz The class containing the constructor.
-     * @param parameterTypes The constructor's parameter types.
-     * @param hooker The hook implementation.
-     */
     @JvmStatic
     fun tryHookConstructor(clazz: Class<*>, parameterTypes: Array<Class<*>>, hooker: XposedInterface.Hooker) {
         try {
@@ -169,13 +125,6 @@ object utils {
         }
     }
 
-    /**
-     * Installs the hook on every declared method in the class with the specified name.
-     *
-     * @param clazz The class containing the methods to hook.
-     * @param methodName The name of the methods to hook.
-     * @param hooker The hook implementation to install.
-     */
     @JvmStatic
     fun tryHookAllMethods(clazz: Class<*>, methodName: String, hooker: XposedInterface.Hooker) {
         try {
@@ -194,12 +143,6 @@ object utils {
         }
     }
 
-    /**
-     * Replaces supported XML entity references with their corresponding characters.
-     *
-     * @param s The string containing XML entity references.
-     * @return The string with supported entity references unescaped.
-     */
     @JvmStatic
     fun XMLUnescape(s: String): String {
         var retVal = s.replace("&amp;", "&")
@@ -220,12 +163,6 @@ object utils {
         return retVal
     }
 
-    /**
-     * Escapes a string for use in JavaScript source.
-     *
-     * @param str The nullable string to escape.
-     * @return The escaped string, or `null` when [str] is `null`.
-     */
     @JvmStatic
     fun javaScriptEscape(str: String?): String? {
         if (str == null) {
@@ -295,12 +232,6 @@ object utils {
         return writer.toString()
     }
 
-    /**
-     * Converts a character code to an uppercase hexadecimal string.
-     *
-     * @param ch The character whose code is converted.
-     * @return The uppercase hexadecimal representation of the character code.
-     */
     private fun hex(ch: Char): String {
         return Integer.toHexString(ch.code).toUpperCase(Locale.ENGLISH)
     }
