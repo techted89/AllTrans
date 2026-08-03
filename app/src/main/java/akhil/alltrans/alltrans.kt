@@ -197,8 +197,9 @@ class alltrans : XposedModule() {
                         return@intercept cursor
                     } catch (ex: Throwable) {
                         utils.debugLog(Log.getStackTraceString(ex))
-                        Binder.restoreCallingIdentity(ident)
                         return@intercept null
+                    } finally {
+                        Binder.restoreCallingIdentity(ident)
                     }
                 }
             } catch (ex: Throwable) {

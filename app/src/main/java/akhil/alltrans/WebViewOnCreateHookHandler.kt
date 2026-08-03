@@ -31,6 +31,12 @@ class WebViewOnCreateHookHandler : XposedInterface.Hooker {
         val result = chain.proceed()
         utils.debugLog("we are after webview Constructor!")
 
+        // Only enable JavaScript and register bridge if user has opted in via LoadURL preference
+        if (!PreferenceList.LoadURL) {
+            utils.debugLog("LoadURL preference is disabled, skipping WebView JavaScript and bridge registration")
+            return result
+        }
+
         val webView = chain.thisObject as WebView
         val webSettings: WebSettings = webView.settings
         webSettings.javaScriptEnabled = true

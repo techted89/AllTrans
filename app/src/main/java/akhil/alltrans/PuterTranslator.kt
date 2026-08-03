@@ -23,6 +23,8 @@ object PuterTranslator {
     private val pendingDetections = ConcurrentHashMap<Int, (String) -> Unit>()
     private val mainHandler = Handler(Looper.getMainLooper())
     private var isInitialized = false
+    private val requestQueue = mutableListOf<() -> Unit>()
+    private const val REQUEST_TIMEOUT_MS = 30000L
 
     fun init(context: Context) {
         if (isInitialized) return
@@ -39,11 +41,25 @@ object PuterTranslator {
                 val wv = WebView(context.applicationContext)
                 @SuppressLint("SetJavaScriptEnabled")
                 wv.settings.javaScriptEnabled = true
+                wv.settings.allowFileAccess = false
+                wv.settings.allowContentAccess = false
                 wv.addJavascriptInterface(PuterBridge(), "puterBridge")
                 wv.webViewClient = object : WebViewClient() {
+                    override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
+                        // Only allow HTTPS navigation to js.puter.com
+                        if (url != null && url.startsWith("https://js.puter.com")) {
+                            return false
+                        }
+                        return true
+                    }
+
                     override fun onPageFinished(view: WebView?, url: String?) {
                         utils.debugLog("Headless Puter.js WebView loaded successfully!")
                         isInitialized = true
+                        synchronized(requestQueue) {
+                            requestQueue.forEach { it.invoke() }
+                            requestQueue.clear()
+                        }
                     }
                 }
 
@@ -112,14 +128,33 @@ object PuterTranslator {
         val requestId = requestCounter.incrementAndGet()
         pendingTranslations[requestId] = callback
 
-        mainHandler.post {
-            if (webView == null) {
-                utils.debugLog("Puter WebView is null. Retrying initialization.")
-                alltrans.context?.let { init(it) }
+        // Setup timeout
+        mainHandler.postDelayed({
+            val removedCallback = pendingTranslations.remove(requestId)
+            if (removedCallback != null) {
+                utils.debugLog("Puter translation request $requestId timed out")
+                removedCallback.invoke("")
             }
-            val escapedText = utils.javaScriptEscape(text) ?: ""
-            utils.debugLog("Puter translating text: $text")
-            webView?.evaluateJavascript("translateText('$escapedText', '$targetLanguage', $requestId)", null)
+        }, REQUEST_TIMEOUT_MS)
+
+        val executeRequest = {
+            mainHandler.post {
+                if (webView == null) {
+                    utils.debugLog("Puter WebView is null. Retrying initialization.")
+                    alltrans.context?.let { init(it) }
+                }
+                val escapedText = utils.javaScriptEscape(text) ?: ""
+                utils.debugLog("Puter translating text: $text")
+                webView?.evaluateJavascript("translateText('$escapedText', '$targetLanguage', $requestId)", null)
+            }
+        }
+
+        if (!isInitialized) {
+            synchronized(requestQueue) {
+                requestQueue.add(executeRequest)
+            }
+        } else {
+            executeRequest.invoke()
         }
     }
 
@@ -127,14 +162,41 @@ object PuterTranslator {
         val requestId = requestCounter.incrementAndGet()
         pendingDetections[requestId] = callback
 
-        mainHandler.post {
-            if (webView == null) {
-                utils.debugLog("Puter WebView is null. Retrying initialization.")
-                alltrans.context?.let { init(it) }
+        // Setup timeout
+        mainHandler.postDelayed({
+            val removedCallback = pendingDetections.remove(requestId)
+            if (removedCallback != null) {
+                utils.debugLog("Puter detection request $requestId timed out")
+                removedCallback.invoke("")
             }
-            val escapedText = utils.javaScriptEscape(text) ?: ""
-            utils.debugLog("Puter detecting language for text: $text")
-            webView?.evaluateJavascript("detectLanguage('$escapedText', $requestId)", null)
+        }, REQUEST_TIMEOUT_MS)
+
+        val executeRequest = {
+            mainHandler.post {
+                if (webView == null) {
+                    utils.debugLog("Puter WebView is null. Retrying initialization.")
+                    alltrans.context?.let { init(it) }
+                }
+                val escapedText = utils.javaScriptEscape(text) ?: ""
+                utils.debugLog("Puter detecting language for text: $text")
+                webView?.evaluateJavascript("detectLanguage('$escapedText', $requestId)", null)
+            }
+        }
+
+        if (!isInitialized) {
+            synchronized(requestQueue) {
+                requestQueue.add(executeRequest)
+            }
+        } else {
+            executeRequest.invoke()
+        }
+    }
+
+    fun cleanup() {
+        mainHandler.post {
+            webView?.destroy()
+            webView = null
+            isInitialized = false
         }
     }
 

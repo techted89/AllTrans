@@ -35,11 +35,13 @@ import java.nio.CharBuffer
 class DrawTextHookHandler : XposedInterface.Hooker, OriginalCallable {
 
     companion object {
+        private const val MIN_TEXT_SIZE = 1f
+
         private fun setTextSizeForWidth(paint: Paint, originalSize: Float, desiredWidth: Float, text: String) {
             var desiredTextSize = originalSize
             val bounds = Rect()
             paint.getTextBounds(text, 0, text.length, bounds)
-            while (bounds.width() > desiredWidth) {
+            while (bounds.width() > desiredWidth && desiredTextSize > MIN_TEXT_SIZE) {
                 desiredTextSize -= 1f
                 paint.textSize = desiredTextSize
                 paint.getTextBounds(text, 0, text.length, bounds)
@@ -81,33 +83,35 @@ class DrawTextHookHandler : XposedInterface.Hooker, OriginalCallable {
                 myArgs[0] = StringBuffer(translatedString)
             } else if (myArgs[0].javaClass == java.lang.StringBuilder::class.java) {
                 myArgs[0] = java.lang.StringBuilder(translatedString)
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                if (myArgs[0].javaClass == MeasuredText::class.java) {
-                    myArgs[0] = MeasuredText.Builder(translatedString.toString().toCharArray()).build()
-                }
             } else {
-                myArgs[0] = translatedString
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && myArgs[0].javaClass == MeasuredText::class.java) {
+                    myArgs[0] = MeasuredText.Builder(translatedString.toString().toCharArray()).build()
+                } else {
+                    myArgs[0] = translatedString
+                }
             }
         }
 
-        val tempPaint = myArgs[myArgs.size - 1] as Paint
+        val tempPaint = myArgs[myArgs.size - 1] as? Paint
+        if (tempPaint == null) {
+            utils.debugLog("Final argument is not a Paint, skipping Paint/text-rewrite logic")
+            return
+        }
         val tempCanvas = methodHookParam.thisObject as Canvas
         if (myArgs[0] != null) {
             myArgs[myArgs.size - 1] = copyPaint(tempPaint, tempCanvas, myArgs[0].toString())
         }
-        if (myArgs[1].javaClass == Int::class.java || myArgs[1].javaClass == java.lang.Integer::class.java) {
+        if (myArgs.size >= 2 && (myArgs[1].javaClass == Int::class.java || myArgs[1].javaClass == java.lang.Integer::class.java)) {
             myArgs[1] = 0
-            myArgs[2] = 0
-            if (translatedString != null) {
+            if (myArgs.size >= 3) {
+                myArgs[2] = 0
                 myArgs[2] = translatedString.length
             }
         }
         if (myArgs.size >= 5 && (myArgs[3].javaClass == Int::class.java || myArgs[3].javaClass == java.lang.Integer::class.java)) {
             myArgs[3] = 0
             myArgs[4] = 0
-            if (translatedString != null) {
-                myArgs[4] = translatedString.length
-            }
+            myArgs[4] = translatedString.length
         }
 
         alltrans.hookAccess.acquireUninterruptibly()
@@ -164,19 +168,22 @@ class DrawTextHookHandler : XposedInterface.Hooker, OriginalCallable {
             val getTranslateToken = GetTranslateToken()
             getTranslateToken.getTranslate = getTranslate
 
-            alltrans.cacheAccess.acquireUninterruptibly()
-            if (PreferenceList.Caching && alltrans.cache.containsKey(stringArgs)) {
-                val translatedString = alltrans.cache[stringArgs]
-                utils.debugLog("In Thread " + Thread.currentThread().getId() + " found string in cache: " + stringArgs + " as " + translatedString)
-                alltrans.cacheAccess.release()
-                if (translatedString != null) {
-                    callOriginalMethod(translatedString, methodHookParam)
+            if (PreferenceList.Caching) {
+                alltrans.cacheAccess.acquireUninterruptibly()
+                try {
+                    if (alltrans.cache.containsKey(stringArgs)) {
+                        val translatedString = alltrans.cache[stringArgs]
+                        utils.debugLog("In Thread " + Thread.currentThread().getId() + " found string in cache: " + stringArgs + " as " + translatedString)
+                        if (translatedString != null) {
+                            callOriginalMethod(translatedString, methodHookParam)
+                        }
+                        return null
+                    }
+                } finally {
+                    alltrans.cacheAccess.release()
                 }
-                return null
-            } else {
-                alltrans.cacheAccess.release()
-                callOriginalMethod(stringArgs, methodHookParam)
             }
+            callOriginalMethod(stringArgs, methodHookParam)
             getTranslateToken.doAll()
             return null
         } catch (e: Throwable) {

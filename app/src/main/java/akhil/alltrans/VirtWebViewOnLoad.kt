@@ -231,6 +231,9 @@ class VirtWebViewOnLoad : OriginalCallable {
         myEvaluateJavaScript(webView, script)
     }
 
+    // showLog is exposed to page scripts but only processes text content for translation.
+    // It does not execute arbitrary code or expose sensitive data. The LoadURL preference
+    // gates whether this bridge is registered at all (see WebViewOnCreateHookHandler).
     @JavascriptInterface
     fun showLog(stringArgs: String?, webView: WebView) {
         if (stringArgs == null) {
@@ -267,19 +270,6 @@ class VirtWebViewOnLoad : OriginalCallable {
                 }
             }
             getTranslateToken.doAll()
-        }
-    }
-
-    @JavascriptInterface
-    fun WriteHTML(html: String) {
-        try {
-            val fileOutputStream = alltrans.context!!.openFileOutput("HTMLPage", MODE_APPEND)
-            alltrans.cacheAccess.acquireUninterruptibly()
-            fileOutputStream.write(html.toByteArray())
-            fileOutputStream.close()
-            alltrans.cacheAccess.release()
-        } catch (e: Throwable) {
-            utils.debugLog("Exception while writing HTML$e")
         }
     }
 

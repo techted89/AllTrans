@@ -84,8 +84,9 @@ class GetTranslate : Callback {
             utils.debugLog("In Thread ${Thread.currentThread().id} In GetTranslate calling callOriginalMethod with argument - $translatedString")
 
             if (canCallOriginal) {
+                val capturedUserData = userData ?: return
                 Handler(Looper.getMainLooper()).post {
-                    originalCallable?.callOriginalMethod(translatedString ?: "", userData!!)
+                    originalCallable?.callOriginalMethod(translatedString ?: "", capturedUserData)
                 }
             }
         }
@@ -96,8 +97,9 @@ class GetTranslate : Callback {
         translatedString = stringToBeTrans
 
         if (canCallOriginal) {
+            val capturedUserData = userData ?: return
             Handler(Looper.getMainLooper()).postDelayed({
-                originalCallable?.callOriginalMethod(translatedString ?: "", userData!!)
+                originalCallable?.callOriginalMethod(translatedString ?: "", capturedUserData)
             }, PreferenceList.Delay.toLong())
         }
     }

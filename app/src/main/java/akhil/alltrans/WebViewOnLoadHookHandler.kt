@@ -27,8 +27,16 @@ class WebViewOnLoadHookHandler : XposedInterface.Hooker {
         val result = chain.proceed()
         utils.debugLog("we are in onPageFinished in HookHandler!")
 
-        val webView = chain.getArg(0) as WebView
-        alltrans.virtWebViewOnLoad?.afterOnLoadMethod(webView)
+        try {
+            val webView = chain.getArg(0) as? WebView
+            if (webView != null) {
+                alltrans.virtWebViewOnLoad?.afterOnLoadMethod(webView)
+            } else {
+                utils.debugLog("Skipping afterOnLoadMethod: argument is not a WebView")
+            }
+        } catch (e: Throwable) {
+            utils.debugLog("Exception in WebViewOnLoadHookHandler, swallowing: ${e.message}")
+        }
         return result
     }
 }

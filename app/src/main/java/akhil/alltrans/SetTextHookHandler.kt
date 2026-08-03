@@ -100,27 +100,37 @@ class SetTextHookHandler : XposedInterface.Hooker, OriginalCallable {
         val methodHookParam = MyMethodHookParam(method, thisObject, args)
 
         try {
-            val mGetDefaultEditable = thisObject.javaClass.getMethod("getDefaultEditable")
-            mGetDefaultEditable.isAccessible = true
-            val editable = mGetDefaultEditable.invoke(thisObject) as Boolean
-            utils.debugLog("Is this Object is editable - $editable")
-            if (editable && method.name != "setHint") {
-                utils.debugLog("Not translating $stringArgs for editable TextView")
-                callOriginalMethod(stringArgs, methodHookParam)
-                return null
+            var mGetDefaultEditable: Method? = null
+            var clazz: Class<*>? = thisObject.javaClass
+            while (clazz != null && mGetDefaultEditable == null) {
+                try {
+                    mGetDefaultEditable = clazz.getDeclaredMethod("getDefaultEditable")
+                } catch (e: NoSuchMethodException) {
+                    clazz = clazz.superclass
+                }
             }
-            if (!editable && PreferenceList.Scroll) {
-                val textView = thisObject as TextView
-                textView.ellipsize = TextUtils.TruncateAt.MARQUEE
-                textView.isSelected = true
-                textView.marqueeRepeatLimit = -1
-                val alreadyScrolling = textView.movementMethod
-                if (alreadyScrolling == null) {
-                    textView.isVerticalScrollBarEnabled = true
-                    textView.movementMethod = ScrollingMovementMethod()
-                    textView.setOnTouchListener { v, event ->
-                        v.parent.requestDisallowInterceptTouchEvent(true)
-                        false
+            if (mGetDefaultEditable != null) {
+                mGetDefaultEditable.isAccessible = true
+                val editable = mGetDefaultEditable.invoke(thisObject) as Boolean
+                utils.debugLog("Is this Object is editable - $editable")
+                if (editable && method.name != "setHint") {
+                    utils.debugLog("Not translating $stringArgs for editable TextView")
+                    callOriginalMethod(stringArgs, methodHookParam)
+                    return null
+                }
+                if (!editable && PreferenceList.Scroll) {
+                    val textView = thisObject as TextView
+                    textView.ellipsize = TextUtils.TruncateAt.MARQUEE
+                    textView.isSelected = true
+                    textView.marqueeRepeatLimit = -1
+                    val alreadyScrolling = textView.movementMethod
+                    if (alreadyScrolling == null) {
+                        textView.isVerticalScrollBarEnabled = true
+                        textView.movementMethod = ScrollingMovementMethod()
+                        textView.setOnTouchListener { v, event ->
+                            v.parent.requestDisallowInterceptTouchEvent(true)
+                            false
+                        }
                     }
                 }
             }

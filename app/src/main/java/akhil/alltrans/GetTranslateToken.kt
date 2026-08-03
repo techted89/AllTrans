@@ -53,11 +53,14 @@ class GetTranslateToken {
 
     fun doAll() {
         available.acquireUninterruptibly()
-        if (httpsClient == null) {
-            val cache = createHttpsClientCache()
-            httpsClient = OkHttpClient.Builder().cache(cache).build()
+        try {
+            if (httpsClient == null) {
+                val cache = createHttpsClientCache()
+                httpsClient = OkHttpClient.Builder().cache(cache).build()
+            }
+        } finally {
+            available.release()
         }
-        available.release()
         doInBackground()
     }
 
@@ -272,9 +275,12 @@ class GetTranslateToken {
 
         if (PreferenceList.Caching) {
             alltrans.cacheAccess.acquireUninterruptibly()
-            alltrans.cache[textToBeTrans] = result
-            alltrans.cache[result] = result
-            alltrans.cacheAccess.release()
+            try {
+                alltrans.cache[textToBeTrans] = result
+                alltrans.cache[result] = result
+            } finally {
+                alltrans.cacheAccess.release()
+            }
         }
 
         if (trans.canCallOriginal) {
@@ -286,15 +292,6 @@ class GetTranslateToken {
         }
     }
 
-    private fun handleFailure(isFallback: Boolean, textToBeTrans: String) {
-        val trans = getTranslate ?: return
-
-        if (!isFallback) {
-            // Trigger fallback
-            val fallbackProvider = PreferenceList.FallbackTranslatorProvider
-            val primaryProvider = PreferenceList.TranslatorProvider
-
-            // Only use fallback if it's a different provider than the primary
     private fun handleFailure(isFallback: Boolean, textToBeTrans: String) {
         val trans = getTranslate ?: return
 

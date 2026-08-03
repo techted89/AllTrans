@@ -10,5 +10,5 @@ import java.lang.reflect.Member
 class MyMethodHookParam(
     @JvmField var method: Member,
     @JvmField var thisObject: Any?,
-    @JvmField var args: Array<Any>
+    @JvmField var args: Array<Any?>
 )
