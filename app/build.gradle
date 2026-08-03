@@ -17,11 +17,20 @@
  *
  */
 
-
-
 apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
+
+if (!project.hasProperty('RELEASE_STORE_FILE')) {
+    ext.RELEASE_STORE_FILE = "../android_sign_key.jks"
+    ext.RELEASE_STORE_PASSWORD = "dummy"
+    ext.RELEASE_KEY_ALIAS = "dummy"
+    ext.RELEASE_KEY_PASSWORD = "dummy"
+}
 
 android {
+    buildFeatures {
+        buildConfig = true
+    }
     signingConfigs {
         publish {
             storeFile file(RELEASE_STORE_FILE)
@@ -30,18 +39,24 @@ android {
             keyPassword RELEASE_KEY_PASSWORD
         }
     }
-    compileSdk 33
-//    buildToolsVersion '32.0.0'
+    compileSdk 34
 
     defaultConfig {
         applicationId "akhil.alltrans"
-        minSdkVersion 19
+        minSdkVersion 26
         //noinspection ExpiredTargetSdkVersion
-        targetSdkVersion 30
+        targetSdkVersion 34
         versionCode 196
         versionName "1.9.6"
         multiDexEnabled true
         signingConfig signingConfigs.publish
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
     }
     buildTypes {
         debug {
@@ -59,12 +74,11 @@ android {
 repositories {
     google()
     mavenCentral()
-//    maven { url "https://jitpack.io" }
 }
 
 dependencies {
-    compileOnly 'de.robv.android.xposed:api:82:sources'
-    compileOnly 'de.robv.android.xposed:api:82'
+    compileOnly 'io.github.libxposed:api:102.0.0'
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
 
     implementation 'com.google.code.gson:gson:2.10.1'
     implementation 'com.squareup.okhttp3:okhttp:4.9.1'
@@ -81,19 +95,12 @@ dependencies {
     implementation 'com.android.support:multidex:1.0.3'
 
     implementation 'com.codemybrainsout.rating:ratingdialog:1.0.8'
-
-
 }
 apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.google.firebase.crashlytics'
 
-
 afterEvaluate {
     installDebug.doLast {
-//        updateVirtualXposedAPP.exec()
-//        clearLog.exec()
-//        rebootVirtualXposedAPP.exec()
-//        launchVirtualXposedAPP.exec()
     }
 }
 
