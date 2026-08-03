@@ -26,8 +26,10 @@ class WebViewSetClientHookHandler : XposedInterface.Hooker {
     override fun intercept(chain: XposedInterface.Chain): Any? {
         utils.debugLog("we are setting WebViewClient!")
         val args = chain.args.toTypedArray()
-        val ori = args[0] as WebViewClient
-        args[0] = WebViewClientWrapper(ori)
+        val ori = args[0] as? WebViewClient ?: return chain.proceed(args)
+        if (ori !is WebViewClientWrapper) {
+            args[0] = WebViewClientWrapper(ori)
+        }
         return chain.proceed(args)
     }
 }
