@@ -75,6 +75,8 @@ class GlobalPreferencesFragment : PreferenceFragmentCompat() {
         assert(translateToLanguage != null)
         assert(subscriptionKey != null)
 
+        val nvidiaApiKey = findPreference<Preference>("NvidiaApiKey")
+
         when (translatorProviderSelected) {
             "y" -> {
                 translateFromLanguage?.setEntries(R.array.languageNamesYandex)
@@ -83,6 +85,7 @@ class GlobalPreferencesFragment : PreferenceFragmentCompat() {
                 translateToLanguage?.setEntryValues(R.array.languageCodesYandex)
                 subscriptionKey?.setTitle(getString(R.string.subKey_yandex))
                 subscriptionKey?.isEnabled = true
+                nvidiaApiKey?.isEnabled = false
             }
             "m" -> {
                 translateFromLanguage?.setEntries(R.array.languageNames)
@@ -91,13 +94,34 @@ class GlobalPreferencesFragment : PreferenceFragmentCompat() {
                 translateToLanguage?.setEntryValues(R.array.languageCodes)
                 subscriptionKey?.setTitle(getString(R.string.subKey_micro))
                 subscriptionKey?.isEnabled = true
+                nvidiaApiKey?.isEnabled = false
             }
-            else -> {
+            "n" -> {
+                // NVIDIA NIM provider
                 translateFromLanguage?.setEntries(R.array.languageNamesGoogle)
                 translateFromLanguage?.setEntryValues(R.array.languageCodesGoogle)
                 translateToLanguage?.setEntries(R.array.languageNamesGoogle)
                 translateToLanguage?.setEntryValues(R.array.languageCodesGoogle)
-                subscriptionKey?.isEnabled = translatorProviderSelected == "n"
+                subscriptionKey?.isEnabled = false
+                nvidiaApiKey?.isEnabled = true
+            }
+            "p" -> {
+                // Puter.js provider
+                translateFromLanguage?.setEntries(R.array.languageNamesGoogle)
+                translateFromLanguage?.setEntryValues(R.array.languageCodesGoogle)
+                translateToLanguage?.setEntries(R.array.languageNamesGoogle)
+                translateToLanguage?.setEntryValues(R.array.languageCodesGoogle)
+                subscriptionKey?.isEnabled = false
+                nvidiaApiKey?.isEnabled = false
+            }
+            else -> {
+                // Google and other providers
+                translateFromLanguage?.setEntries(R.array.languageNamesGoogle)
+                translateFromLanguage?.setEntryValues(R.array.languageCodesGoogle)
+                translateToLanguage?.setEntries(R.array.languageNamesGoogle)
+                translateToLanguage?.setEntryValues(R.array.languageCodesGoogle)
+                subscriptionKey?.isEnabled = false
+                nvidiaApiKey?.isEnabled = false
             }
         }
     }
@@ -236,6 +260,9 @@ class GlobalPreferencesFragment : PreferenceFragmentCompat() {
 
             NvidiaModelsManager.fetchModels(apiKey, filterFree) { models ->
                 Handler(Looper.getMainLooper()).post {
+                    if (!isAdded) {
+                        return@post
+                    }
                     progressDialog.dismiss()
                     if (models.isNotEmpty()) {
                         NvidiaModelsManager.saveModels(requireContext(), models)

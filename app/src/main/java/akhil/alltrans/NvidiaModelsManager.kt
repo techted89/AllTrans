@@ -48,7 +48,7 @@ object NvidiaModelsManager {
 
                         if (filterFree) {
                             // Filter popular free/evaluation-tier/efficient models
-                            val idLower = id.toLowerCase()
+                            val idLower = id.lowercase()
                             if (idLower.contains("8b") || idLower.contains("70b") || idLower.contains("51b") ||
                                 idLower.contains("nemotron") || idLower.contains("instruct") || idLower.contains("chat")) {
                                 if (!idLower.contains("405b")) {

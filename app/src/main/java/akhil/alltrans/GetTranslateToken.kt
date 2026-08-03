@@ -136,16 +136,18 @@ class GetTranslateToken {
                             return
                         }
 
+                        val textResult: String
                         try {
                             val json = JSONObject(responseBody)
                             val choice = json.getJSONArray("choices").getJSONObject(0)
-                            val textResult = choice.getJSONObject("message").getString("content").trim()
+                            textResult = choice.getJSONObject("message").getString("content").trim()
                             utils.debugLog("NVIDIA NIM translation success: $textResult")
-                            handleSuccess(textToBeTrans, textResult)
                         } catch (e: Exception) {
                             utils.debugLog("Failed to parse NVIDIA NIM response: ${e.message}")
                             handleFailure(isFallback, textToBeTrans)
+                            return
                         }
+                        handleSuccess(textToBeTrans, textResult)
                     }
                 })
                 return
@@ -203,14 +205,16 @@ class GetTranslateToken {
                             handleFailure(isFallback, textToBeTrans)
                             return
                         }
+                        val translated: String
                         try {
-                            var translated = responseBody
-                            translated = translated.substring(translated.indexOf("<text>") + 6, translated.lastIndexOf("</text>"))
-                            translated = utils.XMLUnescape(translated)
-                            handleSuccess(textToBeTrans, translated)
+                            var temp = responseBody
+                            temp = temp.substring(temp.indexOf("<text>") + 6, temp.lastIndexOf("</text>"))
+                            translated = utils.XMLUnescape(temp)
                         } catch (e: Exception) {
                             handleFailure(isFallback, textToBeTrans)
+                            return
                         }
+                        handleSuccess(textToBeTrans, translated)
                     }
                 })
             } else {
@@ -245,13 +249,15 @@ class GetTranslateToken {
                             handleFailure(isFallback, textToBeTrans)
                             return
                         }
+                        val translated: String
                         try {
-                            var translated = JSONArray(responseBody).getJSONObject(0).getJSONArray("translations").getJSONObject(0).getString("text")
-                            translated = utils.XMLUnescape(translated)
-                            handleSuccess(textToBeTrans, translated)
+                            val temp = JSONArray(responseBody).getJSONObject(0).getJSONArray("translations").getJSONObject(0).getString("text")
+                            translated = utils.XMLUnescape(temp)
                         } catch (e: Exception) {
                             handleFailure(isFallback, textToBeTrans)
+                            return
                         }
+                        handleSuccess(textToBeTrans, translated)
                     }
                 })
             }
@@ -286,19 +292,28 @@ class GetTranslateToken {
         if (!isFallback) {
             // Trigger fallback
             val fallbackProvider = PreferenceList.FallbackTranslatorProvider
-            val fallbackKey = if (PreferenceList.FallbackApiKey.isNotEmpty()) PreferenceList.FallbackApiKey else PreferenceList.SubscriptionKey
-            utils.debugLog("Primary translation failed. Triggering fallback to provider: $fallbackProvider")
-            translateWithProvider(fallbackProvider, fallbackKey, textToBeTrans, true)
-        } else {
-            // Fail and use the original text as a last resort
-            utils.debugLog("Fallback translation also failed. Using original text.")
-            if (trans.canCallOriginal) {
-                Handler(Looper.getMainLooper()).postDelayed({
-                    trans.originalCallable?.callOriginalMethod(textToBeTrans, trans.userData!!)
-                }, PreferenceList.Delay.toLong())
+            val primaryProvider = PreferenceList.TranslatorProvider
+
+            // Only use fallback if it's a different provider than the primary
+            if (fallbackProvider != primaryProvider) {
+                val fallbackKey = if (PreferenceList.FallbackApiKey.isNotEmpty()) PreferenceList.FallbackApiKey else PreferenceList.SubscriptionKey
+                utils.debugLog("Primary translation failed. Triggering fallback to provider: $fallbackProvider")
+                translateWithProvider(fallbackProvider, fallbackKey, textToBeTrans, true)
+                return
             } else {
-                trans.originalCallable?.callOriginalMethod(textToBeTrans, trans.userData!!)
+                utils.debugLog("Primary translation failed, but fallback provider is the same. Skipping fallback.")
             }
+        } else {
+            utils.debugLog("Fallback translation also failed. Using original text.")
+        }
+
+        // Fail and use the original text as a last resort
+        if (trans.canCallOriginal) {
+            Handler(Looper.getMainLooper()).postDelayed({
+                trans.originalCallable?.callOriginalMethod(textToBeTrans, trans.userData!!)
+            }, PreferenceList.Delay.toLong())
+        } else {
+            trans.originalCallable?.callOriginalMethod(textToBeTrans, trans.userData!!)
         }
     }
 }
