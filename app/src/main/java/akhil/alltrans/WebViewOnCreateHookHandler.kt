@@ -35,7 +35,8 @@ class WebViewOnCreateHookHandler : XposedInterface.Hooker {
         val webSettings: WebSettings = webView.settings
         webSettings.javaScriptEnabled = true
 
-        webView.addJavascriptInterface(alltrans.virtWebViewOnLoad!!, "injectedObject")
+        val bridge = alltrans.virtWebViewOnLoad ?: return result
+        webView.addJavascriptInterface(bridge, "injectedObject")
         webView.addJavascriptInterface(webView, "webView")
 
         webView.webViewClient = WebViewClient()
