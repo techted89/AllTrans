@@ -261,8 +261,9 @@ class GlobalPreferencesFragment : PreferenceFragmentCompat() {
             NvidiaModelsManager.fetchModels(apiKey, filterFree) { models ->
                 Handler(Looper.getMainLooper()).post {
                     if (!isAdded) {
-                        return@post
-                    }
+            NvidiaModelsManager.fetchModels(apiKey, filterFree) { models ->
+                Handler(Looper.getMainLooper()).post {
+                    if (!isAdded) return@post
                     progressDialog.dismiss()
                     if (models.isNotEmpty()) {
                         NvidiaModelsManager.saveModels(requireContext(), models)
